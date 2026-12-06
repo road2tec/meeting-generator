@@ -1,0 +1,43 @@
+# Narration script for mom_generator_walkthrough.mp4 (about 4 minutes)
+# Each line matches an on-screen caption, in order. Record your voice over the video.
+
+1. Minutes of Meeting Generator: turns meeting audio into minutes, decisions and tasks
+2. Features: record or upload, English / Hindi / Marathi speech-to-text, speaker identification
+3. AI summary, decisions, action items with owners and deadlines, reminders, chatbot
+4. How it works: capture, transcribe, analyse, review, share
+5. Security and honest limitations are listed on the page
+6. Five colour themes, including a dark theme. Click the Theme button
+7. Step 1: create an account (passwords are stored hashed)
+8. The dashboard: stats, deadlines, decisions and sentiment. Empty for a new user
+9. Step 2: add a meeting. Title, date, language and number of speakers
+10. Option A: record directly in the browser with the microphone
+11. Recording... the timer runs while you speak
+12. Recording saved. You can play it back before generating
+13. Option B: upload an audio file (WAV, MP3, M4A, MP4...). We upload a two-speaker recording
+14. Speech is transcribed by Whisper and the two voices are separated automatically
+15. Minutes are ready. Summary, tone and participants
+16. The summary is editable, and can be regenerated from the transcript
+17. Transcript with timestamps and speaker labels. Click a time to play the audio from there
+18. Fix any text or speaker name inline. Rename a speaker once to update every line
+19. Decisions and unresolved issues are extracted automatically, and can be edited or added to
+20. Action items: task, assignee and deadline. Dates like 'by Friday' or 'tomorrow' are resolved
+21. Tick a task when it is done
+22. Speaker talk time and the positive / neutral / negative tone of the discussion
+23. Ask the AI about this meeting
+24. Answers come only from the saved transcript and minutes
+25. After checking, mark the minutes as verified
+26. Download the minutes as PDF or DOCX
+27. Both reports downloaded
+28. Option C: paste or upload a text, SRT or VTT transcript. Here is the follow-up meeting
+29. The second meeting is analysed the same way
+30. Meeting history with full-text search across titles, transcripts and tasks
+31. Search results
+32. Compare two meetings
+33. Carried-over, completed, pending and new tasks, plus changed decisions and persisting issues
+34. All action items in one place. Filter by status or person, and tick them off
+35. Smart reminders: overdue tasks and deadlines in the next three days
+36. The AI assistant searches across all your meetings
+37. It lists pending tasks with owners and due dates
+38. Back on the dashboard: everything is now filled in from the two meetings
+39. Switch themes any time. This is the dark theme
+40. That is the whole project. Thank you for watching
