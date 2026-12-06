@@ -236,7 +236,7 @@ async function ask() {
   const wait = document.createElement('div'); wait.className = 'msg a'; wait.textContent = '…'; box.append(wait); box.scrollTop = 1e9;
   try {
     const d = await api('POST', '/api/chat', {question: q, meeting_id: MID, history: hist});
-    wait.textContent = d.answer; hist.push({role: 'user', content: q}, {role: 'assistant', content: d.answer});
+    wait.textContent = d.answer.replace(/**/g, ""); hist.push({role: 'user', content: q}, {role: 'assistant', content: d.answer});
   } catch (e) { wait.textContent = 'Error: ' + e.message; }
   box.scrollTop = 1e9;
 }
