@@ -1,0 +1,131 @@
+"""Generate mom/static/themes.css from the palette table below.
+
+    python tools/gen_themes.py
+
+Every colour is emitted as an RGB triplet ("79 70 229") so CSS can do rgb(var(--x) / .5).
+To add a theme: add a row to THEMES, run this script, and add the same id to
+mom/static/theme.js (THEMES array).  See docs/THEMES.md.
+"""
+import colorsys
+from pathlib import Path
+
+# id, label, dark?, brand-500 hex, accent-500 hex
+THEMES = [
+    ("indigo",   "Indigo Ink",     False, "#6366f1", "#06b6d4"),
+    ("lagoon",   "Teal Lagoon",    False, "#14b8a6", "#f59e0b"),
+    ("rose",     "Rose Quartz",    False, "#f43f5e", "#8b5cf6"),
+    ("saffron",  "Saffron Grove",  False, "#f97316", "#16a34a"),
+    ("midnight", "Midnight",       True,  "#818cf8", "#22d3ee"),
+]
+STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+MIX = {50: ("w", .95), 100: ("w", .88), 200: ("w", .74), 300: ("w", .55), 400: ("w", .30), 500: (None, 0),
+       600: ("k", .12), 700: ("k", .28), 800: ("k", .42), 900: ("k", .56), 950: ("k", .72)}
+
+
+def rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(c, to, t):
+    return tuple(round(a + (b - a) * t) for a, b in zip(c, to))
+
+
+def scale(hexv):
+    base, out = rgb(hexv), {}
+    for s in STEPS:
+        kind, t = MIX[s]
+        out[s] = base if kind is None else mix(base, (255, 255, 255) if kind == "w" else (0, 0, 0), t)
+    return out
+
+
+def hsl(h, s, l):
+    r, g, b = colorsys.hls_to_rgb(h, l / 100, s / 100)
+    return (round(r * 255), round(g * 255), round(b * 255))
+
+
+def hue(c):
+    return colorsys.rgb_to_hls(*(v / 255 for v in c))[0]
+
+
+def lum(c):
+    f = lambda v: (v / 255 / 12.92) if v / 255 <= .03928 else ((v / 255 + .055) / 1.055) ** 2.4
+    r, g, b = map(f, c)
+    return .2126 * r + .7152 * g + .0722 * b
+
+
+def contrast(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + .05) / (lb + .05)
+
+
+def t(c):
+    return " ".join(map(str, c))
+
+
+def block(tid, label, dark, bh, ah):
+    B, A = scale(bh), scale(ah)
+    h = hue(B[500])
+    # lightest brand shade (500..900) that gives >= 4.5:1 with white text -> buttons
+    btn = next(s for s in (500, 600, 700, 800, 900) if contrast(B[s], (255, 255, 255)) >= 4.5)
+    btn_hover = {500: 600, 600: 700, 700: 800, 800: 900, 900: 950}[btn]
+    if dark:
+        v = dict(
+            bg=hsl(h, 45, 6.5), surface=hsl(h, 32, 10.5), t1=hsl(h, 32, 13), t2=hsl(h, 28, 17), t3=hsl(h, 25, 25),
+            border=hsl(h, 25, 21), text=hsl(h, 30, 94), soft=hsl(h, 22, 80), muted=hsl(h, 14, 66),
+            ok=(74, 222, 160), okb=(16, 64, 46), warn=(251, 191, 36), warnb=(74, 54, 12), bad=(252, 129, 129), badb=(78, 26, 32),
+            soft_bg=mix(B[900], hsl(h, 32, 10.5), .45), soft_fg=B[300], link=B[300], glow=B[500],
+            side1=hsl(h, 50, 9), side2=hsl(h, 55, 5),
+        )
+    else:
+        v = dict(
+            bg=hsl(h, 38, 96), surface=(255, 255, 255), t1=hsl(h, 45, 98), t2=hsl(h, 35, 94), t3=hsl(h, 28, 88),
+            border=hsl(h, 22, 89), text=hsl(h, 35, 12), soft=hsl(h, 22, 28), muted=hsl(h, 10, 40),
+            ok=(13, 106, 75), okb=(224, 246, 237), warn=(161, 82, 8), warnb=(254, 243, 199), bad=(190, 30, 45), badb=(253, 232, 232),
+            soft_bg=B[50], soft_fg=B[800], link=B[800], glow=B[400],
+            side1=B[900], side2=B[950],
+        )
+    lines = [f'[data-theme="{tid}"]{{', f"  color-scheme:{'dark' if dark else 'light'};"]
+    lines += [f"  --brand-{s}:{t(B[s])};" for s in STEPS]
+    lines += [f"  --accent-{s}:{t(A[s])};" for s in STEPS]
+    names = dict(bg="bg", surface="surface", t1="tint-1", t2="tint-2", t3="tint-3", border="border", text="text", soft="text-soft",
+                 muted="text-muted", ok="ok", okb="ok-bg", warn="warn", warnb="warn-bg", bad="bad", badb="bad-bg",
+                 soft_bg="brand-soft-bg", soft_fg="brand-soft-fg", link="link", glow="glow", side1="side-1", side2="side-2")
+    lines += [f"  --{n}:{t(v[k])};" for k, n in names.items()]
+    lines += [f"  --btn:{t(B[btn])};", f"  --btn-hover:{t(B[btn_hover])};", "}"]
+    return "\n".join(lines), {
+        "btn_white": round(contrast(B[btn], (255, 255, 255)), 2),
+        "text_on_surface": round(contrast(v["text"], v["surface"]), 2),
+        "muted_on_surface": round(contrast(v["muted"], v["surface"]), 2),
+        "muted_on_bg": round(contrast(v["muted"], v["bg"]), 2),
+        "link_on_surface": round(contrast(v["link"], v["surface"]), 2),
+        "soft_fg_on_soft_bg": round(contrast(v["soft_fg"], v["soft_bg"]), 2),
+        "ok_on_okb": round(contrast(v["ok"], v["okb"]), 2),
+        "warn_on_warnb": round(contrast(v["warn"], v["warnb"]), 2),
+        "bad_on_badb": round(contrast(v["bad"], v["badb"]), 2),
+        "ok_on_surface": round(contrast(v["ok"], v["surface"]), 2),
+        "bad_on_surface": round(contrast(v["bad"], v["surface"]), 2),
+    }
+
+
+def main():
+    out = ["/* GENERATED by tools/gen_themes.py - do not edit by hand. */",
+           "/* Colours are RGB triplets: use rgb(var(--brand-600) / .5) */"]
+    report = {}
+    for i, th in enumerate(THEMES):
+        css, rep = block(*th)
+        report[th[0]] = rep
+        if i == 0:
+            css = css.replace(f'[data-theme="{th[0]}"]{{', f':root,[data-theme="{th[0]}"]{{', 1)
+        out.append(css)
+    path = Path(__file__).resolve().parent.parent / "mom" / "static" / "themes.css"
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    bad = False
+    for k, r in report.items():
+        print(k, r)
+        bad |= any(v < 4.5 for v in r.values())
+    print("WARNING: some pairs < 4.5:1" if bad else "all text pairs >= 4.5:1")
+
+
+if __name__ == "__main__":
+    main()

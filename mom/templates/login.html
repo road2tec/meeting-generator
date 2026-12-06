@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign in · MoM Generator{% endblock %}
+{% block auth %}
+<div class="auth-split">
+  {% include "_authpanel.html" %}
+  <div class="auth-form-side">
+    <div class="auth-top"><div class="ts" data-theme-switcher></div></div>
+    <div class="auth-center">
+      <form class="auth-card" method="post" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h1>Welcome back</h1><p class="mut">Sign in to your Minutes of Meeting workspace.</p>
+        {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+        <label for="email">E-mail</label><input id="email" type="email" name="email" value="{{ email or '' }}" required autofocus>
+        <label for="password">Password</label><input id="password" type="password" name="password" required>
+        <label class="row" style="font-weight:400"><input type="checkbox" name="remember" style="width:auto"> Keep me signed in</label>
+        <button class="btn">Sign in</button>
+        <p class="small mut" style="text-align:center;margin:16px 0 0">New here? <a href="{{ url_for('auth.register') }}">Create an account</a> · <a href="{{ url_for('views.dashboard') }}">Home</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block h1 %}Dashboard{% endblock %}
+{% block content %}
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="card stat" style="margin:0"><div class="tile">{{ icon('history') }}</div><div><b>{{ stats.meetings }}</b><span>Meetings ({{ stats.hours }} h recorded)</span></div></div>
+  <div class="card stat" style="margin:0"><div class="tile">{{ icon('list-checks') }}</div><div><b>{{ stats.pending }}</b><span>Pending tasks</span></div></div>
+  <div class="card stat bad" style="margin:0"><div class="tile">{{ icon('alert') }}</div><div><b>{{ stats.overdue }}</b><span>Overdue tasks</span></div></div>
+  <div class="card stat ok" style="margin:0"><div class="tile">{{ icon('check-circle') }}</div><div><b>{{ stats.done }}</b><span>Completed tasks</span></div></div>
+</div>
+
+{% if not ms %}
+<div class="card empty"><h2>No meetings yet</h2><p>Record a meeting, upload audio, or paste a transcript to generate your first minutes.</p><a class="btn" href="{{ url_for('views.new_meeting') }}">{{ icon('plus-circle') }} Create first meeting</a></div>
+{% else %}
+<div class="grid g21">
+  <div>
+    {% if latest %}
+    <div class="card">
+      <div class="row"><h2 style="margin:0">Latest: <a href="{{ url_for('views.meeting', mid=latest.id) }}">{{ latest.title }}</a></h2>
+        <span class="pill {{ latest.sentiment_label }} right">{{ latest.sentiment_label }}</span></div>
+      <p class="mut small">{{ latest.meeting_date.strftime('%d %b %Y, %H:%M') }} · {{ latest.speakers|length }} speaker(s) · {{ latest.duration|ts }}</p>
+      <div class="pre">{{ latest.summary }}</div>
+      {% if speaker_time %}
+      <h3 style="margin-top:16px">Speaker talk time</h3>
+      {% set tot = speaker_time|sum(attribute=1) or 1 %}
+      {% for n, t in speaker_time %}
+        <div class="row small" style="margin:5px 0"><span style="width:110px;overflow:hidden;text-overflow:ellipsis">{{ n }}</span>
+          <div class="bar grow"><i class="sp-acc" style="width:{{ (100*t/tot)|round }}%"></i></div><span class="mut" style="width:40px;text-align:right">{{ (100*t/tot)|round|int }}%</span></div>
+      {% endfor %}{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card"><h2>Recent meetings</h2>
+      <div class="table-wrap"><table><thead><tr><th>Title</th><th>Date</th><th>Tone</th><th>Status</th></tr></thead><tbody>
+      {% for m in ms %}<tr><td><a href="{{ url_for('views.meeting', mid=m.id) }}">{{ m.title }}</a></td><td class="mut small">{{ m.meeting_date.strftime('%d %b %Y') }}</td>
+        <td>{% if m.sentiment_label %}<span class="pill {{ m.sentiment_label }}">{{ m.sentiment_label }}</span>{% endif %}</td><td><span class="pill {{ m.status }}">{{ m.status }}</span></td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+
+    {% if trend|length > 1 %}
+    <div class="card"><h2>Sentiment across meetings</h2>
+      <svg viewBox="0 0 {{ trend|length*60 }} 120" class="tl" preserveAspectRatio="none">
+        <line x1="0" x2="{{ trend|length*60 }}" y1="60" y2="60" class="axis"/>
+        {% for t, s, l in trend %}{% set h = (s*55)|abs %}
+        <rect x="{{ loop.index0*60+12 }}" width="36" y="{{ 60-h if s>=0 else 60 }}" height="{{ [h,2]|max }}" rx="4" class="{{ 'fill-pos' if s>0.12 else 'fill-neg' if s<-0.12 else 'fill-neu' }}"><title>{{ t }}: {{ s }}</title></rect>{% endfor %}
+      </svg></div>{% endif %}
+  </div>
+
+  <div>
+    <div class="card"><h2>Upcoming deadlines</h2>
+      {% if upcoming %}<ul class="list">{% for a in upcoming %}
+        <li><a href="{{ url_for('views.meeting', mid=a.meeting_id) }}#actions">{{ a.task[:90] }}</a><br>
+          <span class="small mut">{{ a.assignee or 'unassigned' }}</span>
+          {% if a.overdue %}<span class="pill overdue">overdue {{ -a.days_left }}d</span>{% elif a.days_left==0 %}<span class="pill warn">today</span>
+          {% else %}<span class="pill">{{ a.deadline.strftime('%d %b') }} · {{ a.days_left }}d</span>{% endif %}</li>{% endfor %}</ul>
+      {% else %}<div class="empty small">Nothing scheduled.</div>{% endif %}
+    </div>
+    <div class="card"><h2>Recent decisions</h2>
+      {% if decisions %}<ul class="list">{% for m, d in decisions %}<li>{{ d.text }}<br><a class="small" href="{{ url_for('views.meeting', mid=m.id) }}">{{ m.title }}</a></li>{% endfor %}</ul>
+      {% else %}<div class="empty small">No decisions recorded.</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% from "_icons.html" import icon %}
+<section class="auth-brand" aria-label="About">
+  <span class="blob a"></span><span class="blob b"></span><span class="blob c"></span>
+  <a class="brand" href="{{ url_for('views.dashboard') }}" style="position:relative"><span class="logo">{{ icon('mic') }}</span><span>MoM Generator</span></a>
+  <div style="position:relative"><h2>Meetings in. Minutes out.</h2>
+    <p>Record or upload a meeting and get a transcript, summary, decisions and action items in English, Hindi or Marathi.</p></div>
+  <ul style="position:relative">
+    <li><span class="tile">{{ icon('languages') }}</span>English, Hindi, Marathi and mixed speech</li>
+    <li><span class="tile">{{ icon('users') }}</span>Speakers separated, with timestamps</li>
+    <li><span class="tile">{{ icon('list-checks') }}</span>Tasks with owners and deadlines</li>
+    <li><span class="tile">{{ icon('edit') }}</span>Edit and verify before you share</li>
+  </ul>
+</section>

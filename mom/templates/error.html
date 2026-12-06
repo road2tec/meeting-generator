@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block h1 %}{{ code }}{% endblock %}
+{% block content %}<div class="card empty"><p>{{ msg }}</p><a class="btn" href="/">Back to dashboard</a></div>{% endblock %}
+{% block auth %}<div class="auth-wrap"><div class="auth-card"><h1>{{ code }}</h1><p>{{ msg }}</p><a class="btn" href="/">Home</a></div></div>{% endblock %}

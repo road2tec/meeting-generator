@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block h1 %}Compare meetings{% endblock %}
+{% block content %}
+<div class="card">
+  <form class="row" method="get">
+    <select name="a" class="grow" required><option value="">Meeting A…</option>{% for m in ms %}<option value="{{ m.id }}" {{ 'selected' if a==m.id }}>{{ m.title }} — {{ m.meeting_date.strftime('%d %b %Y') }}</option>{% endfor %}</select>
+    <span>vs</span>
+    <select name="b" class="grow" required><option value="">Meeting B…</option>{% for m in ms %}<option value="{{ m.id }}" {{ 'selected' if b==m.id }}>{{ m.title }} — {{ m.meeting_date.strftime('%d %b %Y') }}</option>{% endfor %}</select>
+    <button class="btn">{{ icon('compare') }} Compare</button>
+  </form>
+  <p class="small mut" style="margin-bottom:0">The earlier meeting is treated as “before”, the later one as “after”. Matching uses text similarity, so rephrased items are still linked.</p>
+</div>
+
+{% if result %}
+<div class="card">
+  <div class="row"><b>{{ ma.title }}</b> <span class="mut small">{{ ma.meeting_date.strftime('%d %b %Y') }}</span> → <b>{{ mb.title }}</b> <span class="mut small">{{ mb.meeting_date.strftime('%d %b %Y') }}</span>
+    <span class="right small">Tone: <span class="pill {{ ma.sentiment_label }}">{{ ma.sentiment_label }}</span> → <span class="pill {{ mb.sentiment_label }}">{{ mb.sentiment_label }}</span></span></div>
+</div>
+
+{% set T = result.tasks %}
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="card stat" style="margin:0"><b>{{ T.carried|length }}</b><span>Tasks carried over</span></div>
+  <div class="card stat ok" style="margin:0"><b>{{ T.completed_since|length }}</b><span>Completed</span></div>
+  <div class="card stat bad" style="margin:0"><b>{{ T.still_pending|length + T.pending_not_rediscussed|length }}</b><span>Still pending</span></div>
+  <div class="card stat" style="margin:0"><b>{{ T.new|length }}</b><span>New tasks</span></div>
+</div>
+
+<div class="card"><h2>Task tracking</h2>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>Owner</th><th>Status</th></tr></thead><tbody>
+{% for c in T.carried %}<tr><td>{{ c.after.task }}<br><span class="small mut">was: {{ c.before.task }}</span></td><td>{{ c.after.assignee or '—' }}</td>
+  <td><span class="pill {{ c.after.status }}">{{ c.after.status }}</span>{% if c.before.deadline != c.after.deadline %} <span class="pill warn">deadline {{ c.before.deadline or '—' }} → {{ c.after.deadline or '—' }}</span>{% endif %}</td></tr>{% endfor %}
+{% for t in T.completed_since if t not in T.carried|map(attribute='after') %}<tr class="diff-add"><td>{{ t.task }}</td><td>{{ t.assignee or '—' }}</td><td><span class="pill done">completed</span></td></tr>{% endfor %}
+{% for t in T.pending_not_rediscussed %}<tr class="diff-chg"><td>{{ t.task }}<br><span class="small mut">not mentioned again</span></td><td>{{ t.assignee or '—' }}</td><td><span class="pill pending">pending</span></td></tr>{% endfor %}
+{% for t in T.new %}<tr class="diff-add"><td>{{ t.task }}<br><span class="small mut">new in later meeting</span></td><td>{{ t.assignee or '—' }}</td><td><span class="pill">new</span></td></tr>{% endfor %}
+</tbody></table></div>
+{% if not (T.carried or T.new or T.pending_not_rediscussed) %}<div class="empty small">No tasks in either meeting.</div>{% endif %}</div>
+
+<div class="grid g2">
+  <div class="card"><h2>Decisions</h2>
+    {% set D = result.decisions %}
+    <ul class="list">
+      {% for x in D.changed %}<li class="diff-chg"><span class="pill warn">changed</span> {{ x.after }}<br><span class="small mut">before: {{ x.before }}</span></li>{% endfor %}
+      {% for x in D.unchanged %}<li><span class="pill">unchanged</span> {{ x.after }}</li>{% endfor %}
+      {% for x in D.new %}<li class="diff-add"><span class="pill done">new</span> {{ x }}</li>{% endfor %}
+      {% for x in D.dropped %}<li class="diff-del"><span class="pill overdue">not repeated</span> {{ x }}</li>{% endfor %}
+    </ul>{% if not (D.changed or D.unchanged or D.new or D.dropped) %}<div class="empty small">No decisions.</div>{% endif %}</div>
+  <div class="card"><h2>Issues</h2>
+    {% set I = result.issues %}
+    <ul class="list">
+      {% for x in I.persisting %}<li class="diff-chg"><span class="pill warn">still open</span> {{ x.after }}</li>{% endfor %}
+      {% for x in I.resolved %}<li class="diff-add"><span class="pill done">resolved?</span> {{ x }}</li>{% endfor %}
+      {% for x in I.new %}<li class="diff-del"><span class="pill overdue">new</span> {{ x }}</li>{% endfor %}
+    </ul>{% if not (I.persisting or I.resolved or I.new) %}<div class="empty small">No issues.</div>{% endif %}</div>
+</div>
+{% endif %}
+{% endblock %}

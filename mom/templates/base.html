@@ -1,0 +1,60 @@
+{% from "_icons.html" import icon, sprite %}<!doctype html>
+<html lang="en" data-theme="indigo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M16 7a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0v-6a3 3 0 0 0-3-3zm-6 9a6 6 0 0 0 12 0M16 22v3' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}Minutes of Meeting Generator{% endblock %}</title>
+<script>
+/* Runs before first paint: apply the saved theme (validated) so there is no flash of the wrong theme. Keep ids in sync with theme.js. */
+(function(){var d=document.documentElement;d.className+=' js';try{var t=localStorage.getItem('mom-theme');if(['indigo','lagoon','rose','saffron','midnight'].indexOf(t)>-1)d.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='themes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{{ sprite() }}
+{% if current_user.is_authenticated %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="{{ url_for('views.dashboard') }}"><span class="logo">{{ icon('mic') }}</span><span>MoM Generator</span></a>
+    <nav aria-label="Main">
+      <a href="{{ url_for('views.dashboard') }}" class="{{ 'on' if request.endpoint=='views.dashboard' }}" title="Dashboard">{{ icon('layout') }}<span class="lbl">Dashboard</span></a>
+      <a href="{{ url_for('views.new_meeting') }}" class="{{ 'on' if request.endpoint=='views.new_meeting' }}" title="New meeting">{{ icon('plus-circle') }}<span class="lbl">New meeting</span></a>
+      <a href="{{ url_for('views.meetings') }}" class="{{ 'on' if request.endpoint in ('views.meetings','views.meeting') }}" title="Meeting history">{{ icon('history') }}<span class="lbl">Meeting history</span></a>
+      <a href="{{ url_for('views.tasks') }}" class="{{ 'on' if request.endpoint=='views.tasks' }}" title="Action items">{{ icon('list-checks') }}<span class="lbl">Action items</span></a>
+      <a href="{{ url_for('views.compare') }}" class="{{ 'on' if request.endpoint=='views.compare' }}" title="Compare">{{ icon('compare') }}<span class="lbl">Compare</span></a>
+      <a href="{{ url_for('views.chat') }}" class="{{ 'on' if request.endpoint=='views.chat' }}" title="AI assistant">{{ icon('message') }}<span class="lbl">AI assistant</span></a>
+    </nav>
+    <div class="side-foot">
+      <div class="who">{{ current_user.name }}<small>{{ current_user.email }}</small></div>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm" title="Sign out">{{ icon('log-out') }}<span class="lbl">Sign out</span></button></form>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <h1>{% block h1 %}{% endblock %}</h1>
+      <div class="top-tools">
+        <div class="ts" data-theme-switcher></div>
+        <div class="bell-wrap">
+          <button id="bell" class="bell" title="Reminders" aria-label="Reminders" aria-haspopup="true">{{ icon('bell') }}<span id="bell-n" class="badge" hidden>0</span></button>
+          <div id="bell-panel" class="panel" hidden></div>
+        </div>
+      </div>
+    </header>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+{% block auth %}{% endblock %}
+{% endif %}
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Minutes of Meeting – {{ m.title }}</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font:11pt/1.5 "Segoe UI","Nirmala UI","Noto Sans","Noto Sans Devanagari",Arial,sans-serif;color:#1c2033}
+h1{font-size:20pt;margin:0 0 4px}h2{font-size:13pt;color:#3730a3;border-bottom:1px solid #e4e7ee;padding-bottom:3px;margin:20px 0 8px}
+.meta{color:#667085;font-size:10pt}.pre{white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:10pt}th{background:#eef2ff;text-align:left}th,td{border:1px solid #d9dce6;padding:5px 8px;vertical-align:top}
+ul{margin:4px 0;padding-left:20px}.t{color:#667085;font-variant-numeric:tabular-nums}.ln{margin:3px 0;page-break-inside:avoid}
+.badge{display:inline-block;padding:1px 8px;border-radius:9px;font-size:9pt;background:#eef2ff;color:#3730a3}
+.ver{background:#e6f6ef;color:#12805c}.unv{background:#fef3c7;color:#b45309}
+.logo{font-size:9pt;letter-spacing:.12em;text-transform:uppercase;color:#4f46e5;font-weight:700}
+</style></head><body>
+<div class="logo">Minutes of Meeting</div>
+<h1>{{ m.title }}</h1>
+<div class="meta">{{ m.meeting_date.strftime('%d %B %Y, %H:%M') }} · Duration {{ m.duration|ts }} · Participants: {{ m.speakers|join(', ') }}
+ · <span class="badge {{ 'ver' if m.verified else 'unv' }}">{{ 'Verified' if m.verified else 'Not yet verified' }}</span></div>
+
+<h2>Summary</h2><div class="pre">{{ m.summary or '—' }}</div>
+
+<h2>Decisions</h2>{% if m.decisions %}<ul>{% for d in m.decisions %}<li>{{ d.text }}</li>{% endfor %}</ul>{% else %}<p class="meta">None recorded.</p>{% endif %}
+<h2>Unresolved issues</h2>{% if m.issues %}<ul>{% for d in m.issues %}<li>{{ d.text }}</li>{% endfor %}</ul>{% else %}<p class="meta">None recorded.</p>{% endif %}
+
+<h2>Action items</h2>
+{% if m.actions %}<table><tr><th>Task</th><th style="width:22%">Owner</th><th style="width:15%">Deadline</th><th style="width:11%">Status</th></tr>
+{% for a in m.actions %}<tr><td>{{ a.task }}</td><td>{{ a.assignee or '—' }}</td><td>{{ a.deadline.strftime('%d %b %Y') if a.deadline else '—' }}</td><td>{{ a.status }}</td></tr>{% endfor %}</table>
+{% else %}<p class="meta">None recorded.</p>{% endif %}
+
+<h2>Sentiment</h2><p>{{ (m.sentiment_label or '—')|title }} (score {{ m.sentiment_score }}). {{ m.sentiment_note or '' }}</p>
+
+<h2>Transcript</h2>
+{% for s in m.segments %}<div class="ln"><span class="t">[{{ s.start|ts }}]</span> <b>{{ s.speaker }}:</b> {{ s.text }}</div>{% endfor %}
+</body></html>

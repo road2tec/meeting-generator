@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Minutes of Meeting Generator · record, transcribe, summarise{% endblock %}
+{% block auth %}
+<div class="pub">
+<header class="pub-head"><div class="wrap">
+  <a class="brand" href="#top"><span class="logo">{{ icon('mic') }}</span><span>MoM Generator</span></a>
+  <nav class="pub-nav" aria-label="Sections"><a href="#features">Features</a><a href="#how">How it works</a><a href="#benefits">Benefits</a><a href="#trust">Security</a></nav>
+  <div class="right"><div class="ts" data-theme-switcher></div>
+    <a class="btn ghost sm" href="{{ url_for('auth.login') }}">Sign in</a><a class="btn sm" href="{{ url_for('auth.register') }}">Get started</a></div>
+</div></header>
+
+<section class="hero" id="top">
+  <span class="blob a"></span><span class="blob b"></span><span class="blob c"></span><div class="hero-grid"></div>
+  <div class="wrap">
+    <div>
+      <span class="badge-glass glass">{{ icon('languages') }} English · हिन्दी · मराठी</span>
+      <h1>Turn every meeting into <em>clear minutes</em> and tracked action items</h1>
+      <p class="lead">Record or upload a meeting. Get a speaker-separated transcript, a summary, decisions, open issues and tasks with owners and deadlines, ready to edit and export.</p>
+      <div class="cta-row">
+        <a class="btn white lg" href="{{ url_for('auth.register') }}">Create free account {{ icon('arrow-right') }}</a>
+        <a class="btn glass-btn lg" href="{{ url_for('auth.login') }}">Sign in</a>
+      </div>
+      <div class="langs"><span class="glass">Mixed-language speech</span><span class="glass">Works offline without an API key</span><span class="glass">PDF &amp; DOCX export</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-card glass">
+        <svg viewBox="0 0 460 330" role="img" aria-label="Illustration: audio waveform becomes a transcript, then a checklist">
+          <rect x="0" y="0" width="460" height="86" rx="14" fill="rgb(255 255 255/.10)"/>
+          <g class="wave">
+            {% for i in range(28) %}{% set h = [18,34,52,26,44,60,30,48,22,56,38,64,28,50,20,58,36,46,24,54,32,62,26,42,56,30,46,20][i] %}
+            <rect x="{{ 20 + i*15 }}" y="{{ 43 - h/2 }}" width="7" height="{{ h }}" rx="3.5" style="animation-delay:{{ (i*0.07)|round(2) }}s"/>{% endfor %}
+          </g>
+          <g transform="translate(0,104)">
+            <circle cx="26" cy="14" r="9" fill="rgb(255 255 255/.85)"/><rect x="46" y="8" width="150" height="12" rx="6" fill="rgb(255 255 255/.45)"/>
+            <circle cx="26" cy="46" r="9" fill="rgb(255 255 255/.55)"/><rect x="46" y="40" width="230" height="12" rx="6" fill="rgb(255 255 255/.35)"/>
+            <circle cx="26" cy="78" r="9" fill="rgb(255 255 255/.85)"/><rect x="46" y="72" width="190" height="12" rx="6" fill="rgb(255 255 255/.45)"/>
+          </g>
+          <g transform="translate(0,214)">
+            <rect x="0" y="0" width="460" height="104" rx="14" fill="rgb(255 255 255/.10)"/>
+            {% for i in range(3) %}
+            <g transform="translate(20,{{ 14 + i*30 }})">
+              <rect width="22" height="22" rx="7" fill="rgb(255 255 255/.22)"/>
+              <path class="art-line" pathLength="1" d="M5 11.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:{{ i*0.5 }}s"/>
+              <rect class="art-pop" x="36" y="5" width="{{ [250,200,300][i] }}" height="12" rx="6" fill="rgb(255 255 255/.55)" style="animation-delay:{{ i*0.5 }}s"/>
+              <rect x="{{ [300,260,350][i] }}" y="3" width="56" height="16" rx="8" fill="rgb(255 255 255/.28)"/>
+            </g>{% endfor %}
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="features"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Features</span><h2>Everything between “record” and “follow-up”</h2><p>One workspace for capturing meetings, producing the minutes and making sure the work gets done.</p></div>
+  <div class="feat-grid">
+    {% for ic, t, d in [
+      ('mic','Record or upload','Record in the browser or upload WAV, MP3, M4A, MP4 and more. Plain-text, SRT and VTT transcripts import too.'),
+      ('languages','Multilingual speech-to-text','English, Hindi, Marathi, auto-detect, plus a mode tuned for mixed-language speech.'),
+      ('users','Speaker identification','Statements are separated by speaker with timestamps. Rename speakers once and it updates everywhere.'),
+      ('sparkles','AI summaries','Concise summaries from built-in NLP, or Claude when you add an API key.'),
+      ('flag','Decisions and open issues','Important decisions and unresolved problems are pulled out and listed separately.'),
+      ('list-checks','Action items','Tasks, assignees and deadlines are extracted, including dates like “by Friday” or “उद्या”.'),
+      ('bell','Smart reminders','Overdue and upcoming tasks appear in your reminders, with optional e-mail digests.'),
+      ('message','AI meeting chatbot','Ask questions about any saved meeting and get answers drawn from your transcripts.'),
+      ('compare','History and comparison','Search past meetings and compare two to see completed, pending and changed items.'),
+      ('smile','Sentiment analysis','See the positive, neutral and negative tone per statement, per speaker and overall.'),
+      ('file-down','PDF and DOCX reports','Download formatted minutes ready to circulate.'),
+      ('edit','Edit and verify','Correct the transcript, speakers, summary and tasks, then mark the minutes as verified.')] %}
+    <article class="feat reveal" style="--d:{{ (loop.index0 % 4) * 0.06 }}s"><div class="tile">{{ icon(ic) }}</div><h3>{{ t }}</h3><p>{{ d }}</p></article>{% endfor %}
+  </div>
+</div></section>
+
+<section class="sec alt" id="how"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">How it works</span><h2>From audio to approved minutes in five steps</h2></div>
+  <ol class="steps">
+    {% for ic, t, d in [('mic','Capture','Record or upload the meeting audio.'),('file-text','Transcribe','Speech becomes text with speaker labels.'),('sparkles','Analyse','Summary, decisions, issues and tasks are generated.'),('edit','Review','Fix anything and mark the minutes verified.'),('file-down','Share','Export PDF or DOCX and track follow-ups.')] %}
+    <li class="step reveal" style="--d:{{ loop.index0 * 0.08 }}s"><div class="dot">{{ icon(ic) }}</div><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}
+  </ol>
+</div></section>
+
+<section class="sec" id="benefits"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Benefits</span><h2>Built for companies, colleges and government offices</h2></div>
+  <div class="benefits">
+    {% for ic, t, d in [('clock','Less manual writing','The first draft of the minutes is ready when the meeting ends.'),('search','Searchable records','Find any decision or statement across every saved meeting.'),('check-circle','Clear responsibility','Every task has an owner and a due date you can track.'),('languages','Local languages','Hold the meeting in Hindi or Marathi and keep the record.'),('calendar','Better follow-up','Reminders and comparisons show what is still pending.'),('server','Run it yourself','Self-hosted, with your data stored on your own machine.')] %}
+    <div class="benefit reveal" style="--d:{{ (loop.index0 % 3) * 0.06 }}s">{{ icon(ic) }}<div><b>{{ t }}</b><span>{{ d }}</span></div></div>{% endfor %}
+  </div>
+</div></section>
+
+<section class="sec alt" id="trust"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Security and limits</span><h2>Honest about what it does and doesn’t do</h2></div>
+  <div class="sec-2">
+    <div class="panel-box reveal"><h3>{{ icon('shield') }} Security</h3><ul>
+      <li>{{ icon('lock') }}<span>Passwords are stored hashed, and sign-in attempts are rate limited.</span></li>
+      <li>{{ icon('lock') }}<span>Recordings and minutes are visible only to the account that owns them.</span></li>
+      <li>{{ icon('lock') }}<span>Forms and API calls are protected against cross-site request forgery.</span></li>
+      <li>{{ icon('eye') }}<span>With an API key set, transcript text is sent to the Anthropic API for analysis. Without one, nothing leaves your machine.</span></li></ul></div>
+    <div class="panel-box warn reveal" style="--d:.08s"><h3>{{ icon('alert') }} Limitations</h3><ul>
+      <li>{{ icon('alert') }}<span>Transcripts and summaries are machine-generated, so review them before sharing. That is why verification is built in.</span></li>
+      <li>{{ icon('alert') }}<span>Accuracy depends on audio quality, accents and the speech model you choose. Larger models do better on Hindi and Marathi.</span></li>
+      <li>{{ icon('alert') }}<span>Speaker separation can mix up similar voices, but labels are easy to correct.</span></li>
+      <li>{{ icon('alert') }}<span>Without an API key the rule-based analysis is simpler and may miss indirect action items.</span></li></ul></div>
+  </div>
+</div></section>
+
+<section class="sec" style="padding-bottom:0"><div class="wrap">
+  <div class="cta-band reveal"><span class="blob a"></span><span class="blob b"></span>
+    <h2>Stop typing meeting notes</h2><p>Create an account and turn your next meeting into minutes.</p>
+    <div class="cta-row"><a class="btn white lg" href="{{ url_for('auth.register') }}">Get started {{ icon('arrow-right') }}</a><a class="btn glass-btn lg" href="{{ url_for('auth.login') }}">Sign in</a></div></div>
+</div></section>
+
+<footer class="pub-foot"><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="#top" style="display:flex"><span class="logo">{{ icon('mic') }}</span><span>MoM Generator</span></a>
+      <p>An AI-assisted minutes-of-meeting generator for English, Hindi and Marathi meetings.</p></div>
+    <div><h4>Product</h4><a href="#features">Features</a><a href="#how">How it works</a><a href="#benefits">Benefits</a></div>
+    <div><h4>Account</h4><a href="{{ url_for('auth.login') }}">Sign in</a><a href="{{ url_for('auth.register') }}">Create account</a></div>
+    <div><h4>Trust</h4><a href="#trust">Security</a><a href="#trust">Limitations</a></div>
+  </div>
+  <div class="foot-bottom"><span>&copy; Minutes of Meeting Generator</span><span>Speech by Whisper · Analysis by built-in NLP or Claude</span></div>
+</div></footer>
+</div>
+{% endblock %}

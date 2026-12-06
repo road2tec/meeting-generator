@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Create account · MoM Generator{% endblock %}
+{% block auth %}
+<div class="auth-split">
+  {% include "_authpanel.html" %}
+  <div class="auth-form-side">
+    <div class="auth-top"><div class="ts" data-theme-switcher></div></div>
+    <div class="auth-center">
+      <form class="auth-card" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h1>Create your account</h1><p class="mut">Free to set up. Your meetings stay private to you.</p>
+        {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+        <label for="name">Full name</label><input id="name" name="name" value="{{ name or '' }}" required autofocus>
+        <label for="email">E-mail</label><input id="email" type="email" name="email" value="{{ email or '' }}" required>
+        <label for="password">Password</label><input id="password" type="password" name="password" minlength="8" required autocomplete="new-password">
+        <div class="small mut">At least 8 characters, mixing letters with numbers or symbols.</div>
+        <label for="confirm">Confirm password</label><input id="confirm" type="password" name="confirm" required autocomplete="new-password">
+        <button class="btn">Create account</button>
+        <p class="small mut" style="text-align:center;margin:16px 0 0">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a> · <a href="{{ url_for('views.dashboard') }}">Home</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

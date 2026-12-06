@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block h1 %}New meeting{% endblock %}
+{% block content %}
+<form id="f" class="card" onsubmit="return false">
+  <div class="grid g2">
+    <div><label>Title</label><input name="title" placeholder="e.g. Weekly project sync" maxlength="200"></div>
+    <div><label>Meeting date &amp; time</label><input type="datetime-local" name="meeting_date" value="{{ now }}"></div>
+    <div><label>Spoken language</label>
+      <select name="language">
+        <option value="auto">Auto-detect</option><option value="en">English</option><option value="hi">Hindi (हिन्दी)</option>
+        <option value="mr">Marathi (मराठी)</option><option value="mixed">Mixed (Hindi / Marathi / English)</option></select></div>
+    <div><label>Number of speakers</label>
+      <select name="num_speakers"><option value="">Auto-detect</option>{% for n in range(2,9) %}<option>{{ n }}</option>{% endfor %}</select></div>
+  </div>
+
+  <div class="tabs" style="margin-top:22px">
+    <button type="button" class="tab on" data-p="rec">{{ icon('mic') }} Record</button>
+    <button type="button" class="tab" data-p="up">{{ icon('upload') }} Upload audio</button>
+    <button type="button" class="tab" data-p="txt">{{ icon('file-text') }} Paste transcript</button>
+  </div>
+
+  <div class="pane on" id="p-rec">
+    <div class="drop">
+      <button type="button" class="rec-btn" id="recBtn" title="Start / stop recording" aria-label="Start or stop recording">{{ icon('mic') }}</button>
+      <div class="timer" id="timer">00:00</div>
+      <div class="mut small" id="recMsg">Click to start recording from your microphone. Your browser will ask for permission.</div>
+      <audio id="preview" controls hidden style="margin-top:14px;width:100%"></audio>
+    </div>
+  </div>
+  <div class="pane" id="p-up">
+    <div class="drop"><input type="file" id="file" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.ogg,.opus,.flac,.aac,.mkv,.wma,.amr" style="max-width:420px">
+      <p class="mut small">WAV, MP3, M4A, OGG, WEBM, FLAC, MP4… up to 500&nbsp;MB.</p></div>
+  </div>
+  <div class="pane" id="p-txt">
+    <div class="row"><span class="mut small grow">One line per statement: <code>[mm:ss] Name: text</code>. SRT / VTT / TXT files can also be uploaded in the “Upload” tab.</span>
+      <button type="button" class="btn light sm" id="sample">Load sample</button></div>
+    <textarea id="transcript" rows="12" placeholder="[00:00] Priya: Good morning everyone…"></textarea>
+  </div>
+
+  <div class="row" style="margin-top:18px">
+    <button class="btn" id="go">{{ icon('sparkles') }} Generate minutes</button>
+    <span id="msg" class="small mut"></span>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+let mode='rec', blob=null, rec=null, chunks=[], t0=0, tick=null;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+b.dataset.p));
+  mode=b.dataset.p;
+});
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+document.getElementById('recBtn').onclick=async function(){
+  const btn=this, msg=document.getElementById('recMsg');
+  if(rec && rec.state==='recording'){ rec.stop(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ msg.textContent='Recording is not supported in this browser — use Upload instead.'; return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    chunks=[]; rec=new MediaRecorder(stream);
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop()); clearInterval(tick); btn.classList.remove('on');
+      blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+      const p=document.getElementById('preview'); p.src=URL.createObjectURL(blob); p.hidden=false;
+      msg.textContent='Recording saved ('+fmt((Date.now()-t0)/1000)+'). Click the microphone to record again, or generate minutes.';
+    };
+    rec.start(1000); t0=Date.now(); btn.classList.add('on'); blob=null;
+    document.getElementById('preview').hidden=true; msg.textContent='Recording… click again to stop.';
+    tick=setInterval(()=>document.getElementById('timer').textContent=fmt((Date.now()-t0)/1000),250);
+  }catch(e){ msg.textContent='Microphone unavailable: '+e.message; }
+};
+document.getElementById('sample').onclick=()=>{
+  document.getElementById('transcript').value=`[00:00] Priya: Good morning everyone. Let's start the weekly project sync for the college portal.
+[00:12] Rahul: Good morning. The login module is complete, but we have an issue with the payment gateway integration. It is still unresolved.
+[00:30] Priya: Okay. We decided to postpone the payment feature to the next sprint and focus on the attendance module first.
+[00:48] Amit: Agreed. I will finish the attendance API by Friday.
+[01:05] Priya: Rahul, please share the payment gateway documentation with the team by tomorrow.
+[01:20] Rahul: Sure, I'll send it tomorrow. There is also a concern that the testing server is very slow, which is a risk for the release.
+[01:40] Sneha: मी UI चे डिझाइन पुढच्या सोमवारपर्यंत पूर्ण करेन.
+[01:55] Priya: बहुत बढ़िया. Amit, तुम्हाला test cases लिहायचे आहेत, 20 तारखेपर्यंत करा.
+[02:10] Amit: ठीक आहे, मी करतो. Great progress team, I am happy with how this is going.
+[02:25] Priya: Excellent. We finalized the release date as end of the month. Thanks everyone.`;
+  if(!document.querySelector('[name=title]').value) document.querySelector('[name=title]').value='Weekly project sync (sample)';
+};
+document.getElementById('go').onclick=async function(){
+  const msg=document.getElementById('msg'), fd=new FormData(document.getElementById('f'));
+  if(mode==='rec'){ if(!blob){msg.textContent='Record something first.';return;} fd.append('audio',blob,'recording.webm'); }
+  else if(mode==='up'){ const f=document.getElementById('file').files[0]; if(!f){msg.textContent='Choose a file.';return;} fd.append('audio',f); }
+  else { const t=document.getElementById('transcript').value.trim(); if(!t){msg.textContent='Paste a transcript.';return;} fd.append('transcript',t); }
+  this.disabled=true; msg.textContent='Uploading…';
+  try{
+    const r=await fetch('/meetings/create',{method:'POST',body:fd,headers:{'X-CSRFToken':csrf()}});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||'Upload failed');
+    location.href=d.url;
+  }catch(e){ msg.textContent=e.message; this.disabled=false; }
+};
+</script>
+{% endblock %}

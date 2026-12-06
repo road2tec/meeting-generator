@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block h1 %}Action items{% endblock %}
+{% block content %}
+<div class="card">
+  <form class="row" method="get">
+    <select name="status" style="width:auto" onchange="this.form.submit()">
+      {% for v, l in [('pending','Pending'),('overdue','Overdue'),('done','Completed'),('all','All')] %}<option value="{{ v }}" {{ 'selected' if status==v }}>{{ l }}</option>{% endfor %}
+    </select>
+    <select name="who" style="width:auto" onchange="this.form.submit()"><option value="">Everyone</option>
+      {% for p in people %}<option {{ 'selected' if who==p }}>{{ p }}</option>{% endfor %}</select>
+    <span class="mut small right">{{ rows|length }} item(s)</span>
+  </form>
+</div>
+<div class="card">
+{% if rows %}
+<div class="table-wrap"><table><thead><tr><th style="width:36px"></th><th>Task</th><th>Owner</th><th>Due</th><th>Meeting</th></tr></thead><tbody>
+{% for a in rows %}<tr id="a{{ a.id }}">
+  <td><input type="checkbox" style="width:auto" {{ 'checked' if a.status=='done' }} onchange="toggle({{ a.id }}, this)"></td>
+  <td>{{ a.task }}</td><td>{{ a.assignee or '—' }}</td>
+  <td>{% if a.deadline %}{{ a.deadline.strftime('%d %b %Y') }} {% if a.overdue %}<span class="pill overdue">overdue</span>{% elif a.status=='pending' and a.days_left<=1 %}<span class="pill warn">soon</span>{% endif %}{% else %}—{% endif %}</td>
+  <td><a href="{{ url_for('views.meeting', mid=a.meeting_id) }}">{{ a.meeting.title }}</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty">Nothing here.</div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script>
+async function toggle(id, el){
+  try{ await api('PATCH','/api/actions/'+id,{status: el.checked?'done':'pending'}); toast(el.checked?'Marked done':'Marked pending'); }
+  catch(e){ el.checked=!el.checked; toast(e.message); }
+}
+</script>{% endblock %}

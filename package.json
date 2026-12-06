@@ -1,0 +1,6 @@
+{
+  "name": "mom-generator-frontend-tests",
+  "private": true,
+  "type": "commonjs",
+  "scripts": { "test": "node --test tests/js/theme.test.js" }
+}
