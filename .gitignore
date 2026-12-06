@@ -4,4 +4,3 @@ __pycache__/
 .env
 node_modules/
 demo/*.webm
-demo/*.mp4
